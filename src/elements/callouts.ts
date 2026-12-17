@@ -71,14 +71,16 @@ export function standardizeCallouts(element: Element): void {
 	}
 
 	// GitHub markdown alerts (div.markdown-alert)
-	const githubAlerts = Array.from(element.querySelectorAll('.markdown-alert'));
+	const githubAlertsTypes = new Set(['note', 'tip', 'important', 'warning', 'caution']);
+	const githubAlerts = Array.from(element.querySelectorAll('.markdown-alert, .github-alert'));
 	for (const el of githubAlerts) {
-		const typeClass = Array.from(el.classList).find(c => c.startsWith('markdown-alert-') && c !== 'markdown-alert');
+		const typeClass = Array.from(el.classList).find(c => c.startsWith('markdown-alert-') || githubAlertsTypes.has(c));
 		const type = typeClass ? typeClass.replace('markdown-alert-', '') : 'note';
-		const title = type.charAt(0).toUpperCase() + type.slice(1);
+		// const title = type.charAt(0).toUpperCase() + type.slice(1);
 
 		// Remove the icon/title element before transferring content
-		const titleEl = el.querySelector('.markdown-alert-title');
+		const titleEl = el.querySelector('.markdown-alert-title, .custom-block-title');
+		const title = titleEl?.textContent?.trim() || type.charAt(0).toUpperCase() + type.slice(1);
 		if (titleEl) {
 			titleEl.remove();
 		}
