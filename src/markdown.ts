@@ -1069,7 +1069,7 @@ export function createMarkdownContent(content: string, url: string) {
 		// Remove the title from the beginning of the content if it exists
 		const titleMatch = markdown.match(/^# .+\n+/);
 		if (titleMatch) {
-			markdown = markdown.slice(titleMatch[0].length);
+			// markdown = markdown.slice(titleMatch[0].length);
 		}
 
 		markdown = transformOutsideCodeFences(markdown, text => text
