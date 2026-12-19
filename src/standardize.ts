@@ -491,6 +491,15 @@ function stripUnwantedAttributes(element: Element, debug: boolean, extractorOutp
 		const attributes = Array.from(el.attributes);
 		const tag = el.tagName.toLowerCase();
 		
+		// Keep anchors: <a id=""></a>, <a name=""></a>
+		if (
+			tag === 'a' &&
+			attributes.length === 1 &&
+			(el.hasAttribute('id') || el.hasAttribute('name'))
+		) {
+			return;
+		}
+
 		attributes.forEach(attr => {
 			const attrName = attr.name.toLowerCase();
 			const attrValue = attr.value;
@@ -988,6 +997,16 @@ function removeEmptyElements(element: Element): void {
 
 		const textContent = el.textContent || '';
 		if (textContent.trim().length > 0 || textContent.includes('\u00A0')) return false;
+
+		// Keep anchors: <a id=""></a>, <a name=""></a>
+		if (
+			!el.hasChildNodes() &&
+			el.tagName === 'A' &&
+			el.attributes.length === 1 &&
+			(el.hasAttribute('id') || el.hasAttribute('name'))
+		) {
+			return false;
+		}
 
 		// Check if element has no meaningful children (no element children, only whitespace text)
 		if (!el.hasChildNodes()) return true;

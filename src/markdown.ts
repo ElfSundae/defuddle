@@ -596,6 +596,10 @@ export function createMarkdownContent(content: string, url: string) {
 		filter: 'a',
 		replacement: function(content, node) {
 			if (!isGenericElement(node)) return content;
+			// Keep anchors as HTML: <a id=""></a>, <a name=""></a>
+			if (node.attributes?.length === 1 && (node.hasAttribute('id') || node.hasAttribute('name'))) {
+				return node.outerHTML ?? content
+			}
 			const href = node.getAttribute('href');
 			if (!href) return content;
 			const title = formatMarkdownLinkTitle(node.getAttribute('title'));
