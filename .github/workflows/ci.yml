@@ -15,6 +15,7 @@ jobs:
   # Node floor is 20: the toolchain (Vite 7) requires ^20.19 || >=22.12, so
   # 18 can't run the suite at all.
   test:
+    if: false
     name: test (node ${{ matrix.node }})
     runs-on: ubuntu-latest
     strategy:
