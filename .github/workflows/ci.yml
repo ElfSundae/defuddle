@@ -3,7 +3,7 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, vitepress]
 
 # Cancel superseded runs on the same ref (e.g. rapid PR pushes).
 concurrency:
