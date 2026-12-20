@@ -1055,6 +1055,7 @@ export const FOOTNOTE_LIST_SELECTORS = [
 // Elements that are allowed to be empty
 // These are not removed even if they have no content
 export const ALLOWED_EMPTY_ELEMENTS = new Set([
+	'codegroup',
 	'area',
 	'audio',
 	'base',
@@ -1109,6 +1110,7 @@ export const ALLOWED_ATTRIBUTES = new Set([
 	'data-callout-fold',
 	'data-callout-title',
 	'data-lang',
+	'data-group-title',
 	'dir',
 	'display',
 	'frameborder',

@@ -192,6 +192,7 @@ export function standardizeContent(element: Element, metadata: DefuddleMetadata,
 	step('standardizeDropCaps', () => standardizeDropCaps(element));
 	step('standardizeSpaces', () => standardizeSpaces(element));
 	step('removeHtmlComments', () => removeHtmlComments(element));
+	step('standardizeCodeGroups', () => standardizeCodeGroups(element, doc));
 	// step('standardizeHeadings', () => standardizeHeadings(element, metadata.title, doc));
 	step('wrapPreformattedCode', () => wrapPreformattedCode(element, doc));
 	step('standardizeElements', () => standardizeElements(element, doc, subProfile));
@@ -410,6 +411,48 @@ export function removeOrphanedDividers(element: Element): void {
 			break;
 		}
 	}
+}
+
+function standardizeCodeGroups(element: Element, doc: Document): void {
+  const groups = element.querySelectorAll('.vp-code-group')
+
+	const createMarker = (type: 'start' | 'end'): Element => {
+		const marker = doc.createElement('codegroup')
+		marker.setAttribute('type', type)
+		return marker
+	}
+
+  for (const group of groups) {
+    const blocks = group.querySelectorAll(':scope > .blocks > div')
+    const labels = group.querySelectorAll('.tabs label[data-title]')
+
+    blocks.forEach((block, index) => {
+      const title = labels[index]?.getAttribute('data-title')
+
+      if (title) {
+        block.setAttribute('data-group-title', title)
+      }
+    })
+
+    const firstBlock = blocks[0]
+    const lastBlock = blocks[blocks.length - 1]
+
+    if (!firstBlock || !lastBlock) continue
+
+		if (
+			firstBlock.previousElementSibling?.tagName !== 'CODEGROUP' ||
+			firstBlock.previousElementSibling.getAttribute('type') !== 'start'
+		) {
+			firstBlock.before(createMarker('start'))
+		}
+
+		if (
+			lastBlock.nextElementSibling?.tagName !== 'CODEGROUP' ||
+			lastBlock.nextElementSibling.getAttribute('type') !== 'end'
+		) {
+			lastBlock.after(createMarker('end'))
+		}
+  }
 }
 
 function standardizeHeadings(element: Element, title: string, doc: Document): void {

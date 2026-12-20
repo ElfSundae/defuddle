@@ -75,6 +75,10 @@ export function removeBySelector(doc: Document, debug: boolean, removeExact: boo
 						return;
 					}
 				}
+				// Skip elements inside code groups
+				if (el.closest('.vp-code-group')) {
+					return;
+				}
 				// Skip elements inside code blocks (e.g. syntax highlighting spans)
 				if (el.closest('pre, code')) {
 					return;

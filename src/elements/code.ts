@@ -518,6 +518,17 @@ export const codeBlockRules = [
 			code.textContent = codeContent;
 
 			newPre.appendChild(code);
+
+			// Add data-group-title for code blocks in group
+			const groupTitle = el.closest('[data-group-title]')?.getAttribute('data-group-title') ?? null;
+			if (groupTitle) {
+				code.setAttribute('data-group-title', groupTitle);
+
+				const newDiv = doc.createElement('div');
+				newDiv.appendChild(newPre);
+				return newDiv;
+			}
+
 			return newPre;
 		}
 	}

@@ -121,12 +121,13 @@ function longestBacktickRun(code: string): number {
 	return (code.match(/`+/g) || []).reduce((size, run) => Math.max(size, run.length), 0);
 }
 
-function formatFencedCode(code: string, language = ''): string {
+function formatFencedCode(code: string, language = '', groupTitle = ''): string {
 	const cleanCode = code.trim();
 	const safeLanguage = language.trim().split(/\s/)[0].replace(/`/g, '');
+	const groupTitleLabel = groupTitle ? ` [${groupTitle}]` : '';
 	// Table cells flatten fences into code spans, so count every backtick run.
 	const fence = '`'.repeat(Math.max(3, longestBacktickRun(cleanCode) + 1));
-	return `\n${fence}${safeLanguage}\n${cleanCode}\n${fence}\n`;
+	return `\n${fence}${safeLanguage}${groupTitleLabel}\n${cleanCode}\n${fence}\n`;
 }
 
 function formatCodeSpan(code: string): string {
@@ -256,6 +257,16 @@ export function createMarkdownContent(content: string, url: string) {
 		keepReplacement: (_content, node) => {
 			const html = sanitizedOuterHTML(node as unknown as Element);
 			return (node as any).isBlock ? '\n\n' + html + '\n\n' : html;
+		},
+		blankReplacement: (_content, node) => {
+			if (node.nodeName.toLowerCase() === 'codegroup') {
+				const type = (node as Element).getAttribute('type')
+
+				if (type === 'start') return '::: code-group\n\n'
+				if (type === 'end') return '\n\n:::\n\n'
+			}
+
+			return _content
 		},
 	});
 
@@ -773,8 +784,9 @@ export function createMarkdownContent(content: string, url: string) {
 				|| node.getAttribute('data-language')
 				|| '';
 			const code = codeElement.textContent || '';
-			
-			return formatFencedCode(code, language);
+			const groupTitle = codeElement.getAttribute('data-group-title') || '';
+
+			return formatFencedCode(code, language, groupTitle);
 		}
 	});
 
