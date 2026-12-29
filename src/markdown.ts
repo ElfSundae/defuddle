@@ -419,17 +419,17 @@ export function createMarkdownContent(content: string, url: string) {
 		replacement: (content: string) => content
 	});
 
-	// Keep markdown container
+	// Keep markdown containers
 	turndownService.addRule('markdownContainer', {
 		filter: isMarkdownContainerElement,
 		replacement: (content, node) => {
-				const element = node as HTMLElement;
-				const openingTag = element.outerHTML.slice(0, element.outerHTML.indexOf('>') + 1);
-				const closingTag = `</${element.tagName.toLowerCase()}>`;
+			const element = node as HTMLElement;
+			const openingTag = element.outerHTML.slice(0, element.outerHTML.indexOf('>') + 1);
+			const closingTag = `</${element.tagName.toLowerCase()}>`;
 
-				return `\n\n${openingTag}\n${content}\n${closingTag}\n\n`;
+			return `\n\n${openingTag}\n${content}\n${closingTag}\n\n`;
 		}
-	})
+	});
 
 	// Preserve heading classes
 	turndownService.addRule('heading', {
