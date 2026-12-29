@@ -431,6 +431,19 @@ export function createMarkdownContent(content: string, url: string) {
 		}
 	})
 
+	// Preserve heading classes
+	turndownService.addRule('heading', {
+		filter: ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'],
+		replacement: (content, node) => {
+			if (!isGenericElement(node)) return content;
+			const el = node as HTMLElement;
+			const prefix = '#'.repeat(Number(el.nodeName.charAt(1)));
+			const classes = Array.from(el.classList, name => `.${name}`).join(' ');
+
+			return `\n\n${prefix} ${content.trim()}${classes ? ` {${classes}}` : ''}\n\n`;
+		}
+	});
+
 	turndownService.addRule('list', {
 		filter: ['ul', 'ol'],
 		replacement: function (content: string, node: Node) {

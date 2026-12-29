@@ -560,6 +560,7 @@ function stripUnwantedAttributes(element: Element, debug: boolean, extractorOutp
 				)) ||
 				// Preserve code block language classes, footnote backref class, and callout classes
 				(attrName === 'class' && (
+					/^h[1-6]$/.test(tag) || // Preserve heading classes
 					(tag === 'code' && attrValue.startsWith('language-')) ||
 					attrValue === 'footnote-backref' ||
 					/^callout(?:-|$)/.test(attrValue)

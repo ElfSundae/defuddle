@@ -80,7 +80,7 @@ export const headingRules = [
 
 			// Copy allowed attributes from original heading
 			Array.from(el.attributes).forEach(attr => {
-				if (ALLOWED_ATTRIBUTES.has(attr.name)) {
+				if (attr.name === 'class' || ALLOWED_ATTRIBUTES.has(attr.name)) {
 					newHeading.setAttribute(attr.name, attr.value);
 				}
 			});
