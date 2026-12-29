@@ -1,5 +1,5 @@
 import TurndownService from 'turndown';
-import { isElement, isTextNode } from './utils';
+import { isElement, isTextNode, isMarkdownContainerElement } from './utils';
 import { escapeHtml, serializeHTML, isDirectTableChild, isDangerousUrl, stripUnsafeElements } from './utils/dom';
 import { fencedLines, transformOutsideCodeFences } from './utils/code-fences';
 import type { DefuddleResponse, DefuddleOptions } from './types';
@@ -418,6 +418,18 @@ export function createMarkdownContent(content: string, url: string) {
 		filter: 'button',
 		replacement: (content: string) => content
 	});
+
+	// Keep markdown container
+	turndownService.addRule('markdownContainer', {
+		filter: isMarkdownContainerElement,
+		replacement: (content, node) => {
+				const element = node as HTMLElement;
+				const openingTag = element.outerHTML.slice(0, element.outerHTML.indexOf('>') + 1);
+				const closingTag = `</${element.tagName.toLowerCase()}>`;
+
+				return `\n\n${openingTag}\n${content}\n${closingTag}\n\n`;
+		}
+	})
 
 	turndownService.addRule('list', {
 		filter: ['ul', 'ol'],

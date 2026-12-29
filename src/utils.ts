@@ -16,6 +16,11 @@ export function isSVGElement(el: Element): boolean {
 	return el.closest?.('svg') !== null || el.namespaceURI === 'http://www.w3.org/2000/svg';
 }
 
+// Markdown inside HTML blocks: https://michelf.ca/projects/php-markdown/extra/#markdown-attr
+export function isMarkdownContainerElement(el: Element): boolean {
+	return el.getAttribute('markdown') !== null;
+}
+
 export function getComputedStyle(element: Element): CSSStyleDeclaration | null {
 	const win = getWindow(element.ownerDocument);
 	if (!win || typeof win.getComputedStyle !== 'function') return null;

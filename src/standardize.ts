@@ -20,7 +20,7 @@ import { wrapRawLatexDelimiters, extractLatexFromImageSrc, LOOKS_LIKE_LATEX_RE }
 import { codeBlockRules } from './elements/code';
 import { headingRules, removePermalinkAnchors, isPermalinkAnchor } from './elements/headings';
 import { imageRules } from './elements/images';
-import { isElement, isTextNode, isSVGElement, getComputedStyle, logDebug, normalizeText } from './utils';
+import { isElement, isTextNode, isSVGElement, isMarkdownContainerElement, getComputedStyle, logDebug, normalizeText } from './utils';
 import { transferContent, isDirectTableChild, getClassName } from './utils/dom';
 import { isExtractorClass } from './utils/comments';
 
@@ -532,6 +532,9 @@ function stripUnwantedAttributes(element: Element, debug: boolean, extractorOutp
 			}
 			return;
 		}
+
+		// Preserve all attributes for Markdown container
+		if (isMarkdownContainerElement(el)) return;
 
 		const attributes = Array.from(el.attributes);
 		const tag = el.tagName.toLowerCase();
@@ -1731,6 +1734,9 @@ function flattenWrapperElements(element: Element, doc: Document): void {
 		// Preserve callout structure (div.callout[data-callout] and children)
 		if (el.getAttribute('data-callout') || el.closest?.('[data-callout]')) return true;
 
+		// Preserve markdown container
+		if (isMarkdownContainerElement(el)) return true;
+
 		// Check for semantic roles
 		const role = el.getAttribute('role');
 		if (role && ['article', 'main', 'navigation', 'banner', 'contentinfo'].includes(role)) {
@@ -1881,6 +1887,9 @@ function flattenWrapperElements(element: Element, doc: Document): void {
 		let modified = false;
 		
 		remainingElements.forEach(el => {
+			// Preserve markdown container
+			if (isMarkdownContainerElement(el)) return;
+
 			// Check if element only contains paragraphs
 			const children = Array.from(el.children);
 			const onlyParagraphs = children.length > 0 && children.every(child => child.tagName.toLowerCase() === 'p');
