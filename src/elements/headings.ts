@@ -42,7 +42,7 @@ function appendHeadingContent(source: Node, target: Element): void {
 			target.appendChild(node);
 		} else if (node.nodeType === 1) {
 			const el = node as Element;
-			if (el.matches('math') || el.matches(FOOTNOTE_REF_MARKER)) {
+			if (el.matches('math, code') || el.matches(FOOTNOTE_REF_MARKER)) {
 				target.appendChild(el);
 			} else {
 				appendHeadingContent(el, target);
