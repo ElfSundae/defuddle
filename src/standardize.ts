@@ -414,44 +414,44 @@ export function removeOrphanedDividers(element: Element): void {
 }
 
 function standardizeCodeGroups(element: Element, doc: Document): void {
-  const groups = element.querySelectorAll('.vp-code-group')
+  const createMarker = (type: 'start' | 'end'): Element => {
+    const marker = doc.createElement('codegroup')
+    marker.setAttribute('type', type)
+    return marker
+  }
 
-	const createMarker = (type: 'start' | 'end'): Element => {
-		const marker = doc.createElement('codegroup')
-		marker.setAttribute('type', type)
-		return marker
-	}
+  const groups = element.querySelectorAll('.vp-code-group')
 
   for (const group of groups) {
     const blocks = group.querySelectorAll(':scope > .blocks > div')
-    const labels = group.querySelectorAll('.tabs label[data-title]')
+    const labels = group.querySelectorAll(':scope > .tabs label[data-title]')
 
     blocks.forEach((block, index) => {
       const title = labels[index]?.getAttribute('data-title')
-
-      if (title) {
-        block.setAttribute('data-group-title', title)
-      }
+      if (title) block.setAttribute('data-group-title', title)
     })
+
+    group.querySelector('.tabs')?.remove()
 
     const firstBlock = blocks[0]
     const lastBlock = blocks[blocks.length - 1]
 
     if (!firstBlock || !lastBlock) continue
 
-		if (
-			firstBlock.previousElementSibling?.tagName !== 'CODEGROUP' ||
-			firstBlock.previousElementSibling.getAttribute('type') !== 'start'
-		) {
-			firstBlock.before(createMarker('start'))
-		}
+    const prev = firstBlock.previousElementSibling
+    if (prev?.tagName !== 'CODEGROUP' || prev.getAttribute('type') !== 'start') {
+      firstBlock.before(createMarker('start'))
+    }
 
-		if (
-			lastBlock.nextElementSibling?.tagName !== 'CODEGROUP' ||
-			lastBlock.nextElementSibling.getAttribute('type') !== 'end'
-		) {
-			lastBlock.after(createMarker('end'))
-		}
+    const next = lastBlock.nextElementSibling
+    if (next?.tagName !== 'CODEGROUP' || next.getAttribute('type') !== 'end') {
+      lastBlock.after(createMarker('end'))
+    }
+
+    const blocksEl = group.querySelector('.blocks')
+    if (blocksEl) {
+      group.replaceWith(...blocksEl.childNodes)
+    }
   }
 }
 
