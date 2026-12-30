@@ -193,7 +193,7 @@ export function standardizeContent(element: Element, metadata: DefuddleMetadata,
 	step('standardizeSpaces', () => standardizeSpaces(element));
 	step('removeHtmlComments', () => removeHtmlComments(element));
 	step('standardizeCodeGroups', () => standardizeCodeGroups(element, doc));
-	void step('standardizeHeadings', () => standardizeHeadings(element, metadata.title, doc));
+	// step('standardizeHeadings', () => standardizeHeadings(element, metadata.title, doc));
 	step('wrapPreformattedCode', () => wrapPreformattedCode(element, doc));
 	step('standardizeElements', () => standardizeElements(element, doc, subProfile));
 	step('resolveSvgColors', () => resolveSvgColors(element, doc));
@@ -455,7 +455,7 @@ function standardizeCodeGroups(element: Element, doc: Document): void {
   }
 }
 
-function standardizeHeadings(element: Element, title: string, doc: Document): void {
+export function standardizeHeadings(element: Element, title: string, doc: Document): void {
 	const h1s = element.getElementsByTagName('h1');
 
 	Array.from(h1s).forEach(h1 => {
